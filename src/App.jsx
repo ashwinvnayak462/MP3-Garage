@@ -100,6 +100,7 @@ function App() {
   const [fadeSeconds, setFadeSeconds] = useState(1)
   const [volume, setVolume] = useState(100)
   const [busy, setBusy] = useState(false)
+  const dragAnchorRef = useRef(null)
 
   useEffect(() => {
     if (!canvasRef.current || !buffer) return
@@ -176,7 +177,13 @@ function App() {
         if (!file.type.startsWith('audio/') && !/\.(mp3|wav|m4a|aac|ogg|flac)$/i.test(file.name)) continue
         const arrayBuffer = await file.arrayBuffer()
         const audioBuffer = await context.decodeAudioData(arrayBuffer.slice(0))
-        decoded.push({ id: crypto.randomUUID(), name: file.name, buffer: audioBuffer })
+        decoded.push({
+          id: crypto.randomUUID(),
+          name: file.name,
+          buffer: audioBuffer,
+          start: 0,
+          end: audioBuffer.duration,
+        })
       }
       if (!decoded.length) return
       setTracks((current) => [...current, ...decoded])
@@ -345,16 +352,36 @@ function App() {
     }
   }
 
-  const handleCanvasPointer = (event) => {
-    if (!buffer) return
+  const getCanvasTime = (event) => {
+    if (!buffer) return 0
     const rect = event.currentTarget.getBoundingClientRect()
     const fraction = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width))
-    const time = fraction * buffer.duration
-    setSelection((current) => {
-      if (event.shiftKey) return [Math.min(current[0], time), Math.max(current[1], time)]
-      return [time, time]
-    })
+    return fraction * buffer.duration
+  }
+
+  const handleCanvasPointerDown = (event) => {
+    if (!buffer) return
+    event.currentTarget.setPointerCapture(event.pointerId)
+    const time = getCanvasTime(event)
+    dragAnchorRef.current = time
+    setSelection([time, time])
     setPlayhead(time)
+  }
+
+  const handleCanvasPointerMove = (event) => {
+    if (!buffer || dragAnchorRef.current === null) return
+    const time = getCanvasTime(event)
+    setSelection([Math.min(dragAnchorRef.current, time), Math.max(dragAnchorRef.current, time)])
+    setPlayhead(time)
+  }
+
+  const handleCanvasPointerUp = (event) => {
+    if (!buffer) return
+    const time = getCanvasTime(event)
+    const start = Math.min(dragAnchorRef.current ?? time, time)
+    const end = Math.max(dragAnchorRef.current ?? time, time)
+    setSelection([start, end])
+    dragAnchorRef.current = null
   }
 
   const exportMp3 = async () => {
@@ -428,7 +455,10 @@ function App() {
           {buffer ? (
             <canvas
               ref={canvasRef}
-              onPointerDown={handleCanvasPointer}
+              onPointerDown={handleCanvasPointerDown}
+              onPointerMove={handleCanvasPointerMove}
+              onPointerUp={handleCanvasPointerUp}
+              onPointerCancel={() => { dragAnchorRef.current = null }}
               aria-label="Audio waveform"
             />
           ) : (
@@ -522,20 +552,39 @@ function App() {
               <button title="Clear tracks" onClick={() => { setTracks([]); setBuffer(null); setFileName('') }}><X size={15} /></button>
             </div>
             {tracks.map((track, index) => (
-              <button className="track-item" key={track.id} onClick={() => {
-                setBuffer(track.buffer)
-                setAudioUrl((current) => {
-                  if (current) URL.revokeObjectURL(current)
-                  return URL.createObjectURL(new Blob([audioBufferToWav(track.buffer)], { type: 'audio/wav' }))
-                })
-                setSelection([0, track.buffer.duration])
-                setPlayhead(0)
-                setFileName(track.name)
-              }}>
-                <span>{String(index + 1).padStart(2, '0')}</span>
-                <strong>{track.name}</strong>
-                <em>{formatTime(track.buffer.duration)}</em>
-              </button>
+              <div className="track-item join-track-row" key={track.id}>
+                <button className="join-track-select" onClick={() => {
+                  setBuffer(track.buffer)
+                  setAudioUrl((current) => {
+                    if (current) URL.revokeObjectURL(current)
+                    return URL.createObjectURL(new Blob([audioBufferToWav(track.buffer)], { type: 'audio/wav' }))
+                  })
+                  setSelection([track.start, track.end])
+                  setPlayhead(track.start)
+                  setFileName(track.name)
+                }}>
+                  <span>{String(index + 1).padStart(2, '0')}</span>
+                  <strong>{track.name}</strong>
+                  <em>{formatTime(track.buffer.duration)}</em>
+                </button>
+                <div className="join-track-range">
+                  <label>Start<input type="number" min="0" max={track.end} step="0.01" value={track.start.toFixed(2)} onChange={(event) => {
+                    const start = Math.max(0, Math.min(Number(event.target.value), track.end))
+                    setTracks((current) => current.map((item) => item.id === track.id ? { ...item, start } : item))
+                    if (fileName === track.name) setSelection(([, end]) => [start, end])
+                  }} /></label>
+                  <label>End<input type="number" min={track.start} max={track.buffer.duration} step="0.01" value={track.end.toFixed(2)} onChange={(event) => {
+                    const end = Math.max(track.start, Math.min(Number(event.target.value), track.buffer.duration))
+                    setTracks((current) => current.map((item) => item.id === track.id ? { ...item, end } : item))
+                    if (fileName === track.name) setSelection(([start]) => [start, end])
+                  }} /></label>
+                  <button onClick={() => {
+                    const segmentBuffer = sliceBuffer(track.buffer, track.start, track.end)
+                    if (!segmentBuffer) return
+                    setStitchSegments((current) => [...current, { id: crypto.randomUUID(), name: track.name, start: track.start, end: track.end, buffer: segmentBuffer }])
+                  }}><ListPlus size={15} />Add</button>
+                </div>
+              </div>
             ))}
           </div>
         )}
