@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mp3-garage-shell-v6'
+const CACHE_NAME = 'mp3-garage-shell-v7'
 const APP_SHELL = [
   './',
   './index.html',
@@ -18,7 +18,18 @@ const APP_SHELL = [
 ]
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()))
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME)
+    await Promise.all(APP_SHELL.map(async (asset) => {
+      const canonicalUrl = new URL(asset, self.registration.scope)
+      const freshUrl = new URL(canonicalUrl)
+      freshUrl.searchParams.set('__shell', CACHE_NAME)
+      const response = await fetch(new Request(freshUrl, { cache: 'reload' }))
+      if (!response.ok) throw new Error(`Could not precache ${asset}: ${response.status}`)
+      await cache.put(canonicalUrl, response)
+    }))
+    await self.skipWaiting()
+  })())
 })
 
 self.addEventListener('activate', (event) => {
