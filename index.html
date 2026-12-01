@@ -1,15 +1,96 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#0d0f12" />
-    <meta name="description" content="Trim, reverse, merge, and export audio in your browser." />
-    <title>MP3 Garage</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#f2a900">
+    <meta name="description" content="Join, trim, arrange, and export audio files locally in your browser.">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="MP3 Garage">
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+    <link rel="icon" href="./icons/icon-192.svg" type="image/svg+xml">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="stylesheet" href="./styles.css">
+    <title>MP3 Garage - Audio Joiner</title>
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="MP3 Garage home">
+        <span class="brand-icon" aria-hidden="true">MG</span>
+        <span>MP3 Garage</span>
+      </a>
+      <div class="header-actions">
+        <button id="install-button" class="button button-outline install-button" type="button" hidden>Install app</button>
+        <span id="ios-install-hint" class="ios-hint" hidden>Share &gt; Add to Home Screen</span>
+        <span class="privacy-label"><span class="privacy-dot"></span> Files stay on this device</span>
+      </div>
+    </header>
+
+    <main class="page-shell">
+      <section class="intro" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">AUDIO WORKSHOP</p>
+          <h1 id="page-title">Join your tracks.<br><span>Make one great mix.</span></h1>
+          <p class="intro-copy">Trim each song, put them in order, and export one seamless file. Your audio never leaves your device.</p>
+        </div>
+        <div class="intro-stamp" aria-hidden="true"><span>LOCAL</span><strong>100%</strong><span>PROCESSING</span></div>
+      </section>
+
+      <nav class="steps" aria-label="Join audio steps">
+        <a href="#add-files" class="step is-current" data-step="1"><span>01</span><span>Add files</span></a>
+        <a href="#arrange" class="step" data-step="2"><span>02</span><span>Arrange &amp; edit</span></a>
+        <a href="#join-export" class="step" data-step="3"><span>03</span><span>Join &amp; download</span></a>
+      </nav>
+
+      <section id="add-files" class="section-block" aria-labelledby="add-title">
+        <div class="section-heading">
+          <div class="section-title-wrap"><span class="section-index">01</span><div><h2 id="add-title">Add your audio</h2><p>Select multiple files or drop them here.</p></div></div>
+          <button id="choose-files" class="button button-dark" type="button">Choose files</button>
+          <input id="file-input" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac" multiple hidden>
+        </div>
+        <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="Choose or drop audio files">
+          <span class="drop-glyph" aria-hidden="true">+</span>
+          <span><strong>Drop audio files anywhere in this area</strong><small>MP3, WAV, M4A, AAC, OGG, FLAC</small></span>
+        </div>
+        <p id="status-message" class="status-message" role="status" aria-live="polite"></p>
+      </section>
+
+      <section id="arrange" class="section-block" aria-labelledby="arrange-title">
+        <div class="section-heading">
+          <div class="section-title-wrap"><span class="section-index">02</span><div><h2 id="arrange-title">Arrange &amp; edit</h2><p>Set a start and end for each track, then arrange the order.</p></div></div>
+          <span id="track-count" class="count-label">0 TRACKS</span>
+        </div>
+        <div id="empty-tracks" class="empty-state"><span aria-hidden="true">01</span><p>Your tracks will appear here. Add two or more to start joining.</p></div>
+        <ol id="track-list" class="track-list" aria-label="Audio tracks"></ol>
+      </section>
+
+      <section id="join-export" class="section-block export-section" aria-labelledby="join-title">
+        <div class="section-heading">
+          <div class="section-title-wrap"><span class="section-index">03</span><div><h2 id="join-title">Join &amp; download</h2><p>Choose how your tracks flow together and export the final audio.</p></div></div>
+        </div>
+        <div class="join-options">
+          <label class="control-field"><span>Crossfade <output id="crossfade-value">0.0 sec</output></span><input id="crossfade" type="range" min="0" max="10" step="0.5" value="0"><small>Overlap the end of one track with the next.</small></label>
+          <label class="control-field"><span>Silence gap <output id="gap-value">0.0 sec</output></span><input id="silence-gap" type="range" min="0" max="5" step="0.5" value="0"><small>Added between tracks when crossfade is off.</small></label>
+          <label class="control-field"><span>Output format</span><select id="output-format"><option value="mp3">MP3</option><option value="wav">WAV</option></select><small id="bitrate-label">Bitrate</small><select id="bitrate"><option value="128">128 kbps</option><option value="192" selected>192 kbps</option><option value="320">320 kbps</option></select></label>
+        </div>
+        <div class="export-actions">
+          <label class="filename-field"><span>Output filename</span><div><input id="output-name" type="text" value="my-audio-join" maxlength="80" aria-label="Output filename"><span id="file-extension">.mp3</span></div></label>
+          <button id="join-button" class="button button-accent join-button" type="button" disabled>Join &amp; export</button>
+        </div>
+        <div id="export-progress-wrap" class="progress-wrap" hidden>
+          <div class="progress-heading"><span id="progress-label">Preparing audio...</span><span id="progress-percent">0%</span></div>
+          <progress id="export-progress" max="100" value="0">0%</progress>
+        </div>
+        <div id="result-panel" class="result-panel" hidden>
+          <div class="result-heading"><div><p class="eyebrow">READY TO LISTEN</p><h3>Your joined audio</h3></div><a id="download-link" class="button button-accent" download>Download file</a></div>
+          <audio id="result-player" controls preload="metadata"></audio>
+        </div>
+        <p class="privacy-note">Audio decoding and export happen on your device. Nothing is uploaded.</p>
+      </section>
+
+      <footer class="site-footer"><span>MP3 Garage</span><span>Built for your browser. Ready for offline.</span></footer>
+    </main>
+    <script type="module" src="./app.js"></script>
   </body>
 </html>
