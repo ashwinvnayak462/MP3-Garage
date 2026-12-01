@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mp3-garage-shell-v5'
+const CACHE_NAME = 'mp3-garage-shell-v6'
 const APP_SHELL = [
   './',
   './index.html',

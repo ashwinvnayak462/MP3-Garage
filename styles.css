@@ -81,8 +81,8 @@ h2 { margin:0; font-size:17px; line-height:1.35; }
 .track-list { display:grid; gap:10px; margin:0; padding:0; list-style:none; }
 .track-card { min-width:0; padding:14px; background:var(--surface); border:1px solid var(--line); border-radius:7px; }
 .track-card.is-dragging { opacity:.45; }
-.track-top { display:grid; grid-template-columns:34px 1fr auto; align-items:center; gap:10px; }
-.drag-handle { width:34px; height:40px; display:grid; place-items:center; color:#77766f; background:#f1efe8; border-radius:5px; cursor:grab; touch-action:none; font-size:17px; letter-spacing:-3px; }
+.track-top { display:grid; grid-template-columns:44px minmax(0, 1fr) auto; align-items:center; gap:10px; }
+.drag-handle { width:44px; height:44px; display:grid; place-items:center; color:#77766f; background:#f1efe8; border-radius:5px; cursor:grab; touch-action:none; font-size:17px; letter-spacing:-3px; }
 .track-meta { min-width:0; }
 .track-name { display:block; overflow:hidden; color:var(--ink); font-size:12px; font-weight:800; text-overflow:ellipsis; white-space:nowrap; }
 .track-duration { display:block; margin-top:3px; color:var(--muted); font:400 10px 'DM Mono', monospace; }
@@ -96,7 +96,7 @@ h2 { margin:0; font-size:17px; line-height:1.35; }
 .range-control { min-width:0; display:grid; gap:5px; }
 .range-heading { display:flex; justify-content:space-between; gap:5px; color:var(--muted); font-size:10px; }
 .range-heading output { color:var(--ink); font:500 10px 'DM Mono', monospace; }
-input[type="range"] { width:100%; min-height:30px; margin:0; accent-color:#b47c00; cursor:pointer; }
+input[type="range"] { width:100%; min-height:44px; margin:0; accent-color:#b47c00; cursor:pointer; }
 .range-pair { display:flex; align-items:center; gap:7px; }
 .range-pair input { min-width:0; }
 .volume-control input { min-height:30px; }
@@ -107,7 +107,7 @@ input[type="range"] { width:100%; min-height:30px; margin:0; accent-color:#b47c0
 .control-field > span { display:flex; justify-content:space-between; gap:5px; font-size:11px; font-weight:800; }
 .control-field output { color:#876000; font:500 10px 'DM Mono', monospace; }
 .control-field small { min-height:27px; color:var(--muted); font-size:10px; line-height:1.4; }
-select { width:100%; min-height:38px; padding:0 9px; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:5px; }
+select { width:100%; min-height:44px; padding:0 9px; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:5px; }
 #bitrate-label { margin-top:3px; min-height:0; }
 .export-actions { display:flex; align-items:flex-end; justify-content:space-between; gap:14px; margin-top:16px; }
 .filename-field { flex:1; display:grid; gap:6px; color:var(--muted); font-size:10px; font-weight:700; }
@@ -155,14 +155,14 @@ progress::-moz-progress-bar { background:var(--amber); border-radius:10px; }
   .drop-zone small { font-size:9px; }
   .drop-glyph { width:32px; height:32px; flex:none; }
   .track-card { padding:11px; }
-  .track-top { grid-template-columns:34px minmax(0, 1fr) auto; gap:7px; }
+  .track-top { grid-template-columns:44px minmax(0, 1fr) auto; gap:7px; }
   .track-name { font-size:11px; }
   .track-actions { gap:4px; }
   .icon-button { width:44px; height:44px; }
   .track-controls { grid-template-columns:1fr 1fr; gap:10px 12px; }
   .volume-control { grid-column:1 / -1; grid-template-columns:70px 1fr; align-items:center; }
   .range-heading { align-items:center; font-size:9px; }
-  input[type="range"] { min-height:34px; }
+  input[type="range"] { min-height:44px; }
   .join-options { grid-template-columns:1fr; gap:9px; }
   .control-field { grid-template-columns:1fr; padding:11px; }
   .control-field small { min-height:0; }
@@ -176,8 +176,8 @@ progress::-moz-progress-bar { background:var(--amber); border-radius:10px; }
   .step { gap:4px; font-size:9px; }
   .step > span:first-child { font-size:8px; }
   .section-block { padding:12px; }
-  .track-top { grid-template-columns:30px minmax(0, 1fr) auto; }
-  .icon-button { width:40px; height:40px; }
+  .track-top { grid-template-columns:44px minmax(0, 1fr) auto; }
+  .icon-button { width:44px; height:44px; }
 }
 
 @media (prefers-color-scheme: dark) {
